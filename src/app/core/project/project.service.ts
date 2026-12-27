@@ -7,6 +7,7 @@ import { catchError, throwError } from 'rxjs';
 import { UserSearchEmailResult } from '../users/user.interfaces';
 import { TaskService } from '../task/task.service';
 import { TaskCard } from '../task/task.interfaces';
+import { parseDate } from '../utils/date.utils';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
@@ -24,7 +25,7 @@ export class ProjectService {
   readonly loadProjects = this.loadProjectsFromApi.asReadonly();
   readonly members = this.membersSignal.asReadonly()
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   setCurrentProjectId(id: string) {
     this.currentProjectIdSignal.set(id);
@@ -130,13 +131,13 @@ export class ProjectService {
       .map(n => n[0])
       .join('') || '';
   }
-  
-  getNameMember(id:string): string {
+
+  getNameMember(id: string): string {
     return this.membersSignal()
       .find(member => member.id === id)?.name || '';
   }
 
-  getNameProject(id:string): string {
+  getNameProject(id: string): string {
     return this.projectsSignal()
       .find(p => p.id === id)?.name || "";
   }
@@ -149,7 +150,7 @@ export class ProjectService {
       day: '2-digit',
       month: 'short',
       ...(longFormat ? { year: 'numeric' } : {}),
-    }).format(new Date(value));
+    }).format(parseDate(value));
   }
 
   getHealthClasses(health: ProjectHealth): string {
@@ -162,7 +163,7 @@ export class ProjectService {
         return 'bg-sky-100 text-sky-700 ring-1 ring-sky-200';
     }
   }
-  
+
   getPriorityClasses(priority: ProjectPriority): string {
     switch (priority) {
       case 'Alta':
@@ -200,7 +201,7 @@ export class ProjectService {
     const updatedProjects = this.projectsSignal().filter(p => p.id !== projectId)
     this.projectsSignal.set(updatedProjects)
   }
-  
+
   private getMembersByIds(ids: string[]): void {
     this.http.post<UserSearchEmailResult[]>(this.apiBase + '/api/v1/user/search/team', ids).pipe(
       catchError(this.handleError)

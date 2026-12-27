@@ -1,6 +1,7 @@
 import { Injectable, signal } from "@angular/core";
 import { TaskCard } from "./task.interfaces";
 import { form, required, validate } from "@angular/forms/signals";
+import { parseDate } from '../utils/date.utils';
 
 @Injectable({ providedIn: 'root' })
 export class TaskDetailsValidationService {
@@ -38,7 +39,7 @@ export class TaskDetailsValidationService {
       }
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const selectedDate = new Date(value);
+      const selectedDate = parseDate(value);
       selectedDate.setHours(0, 0, 0, 0);
       if (selectedDate < today) {
         return [{
