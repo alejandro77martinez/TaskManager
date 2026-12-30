@@ -24,8 +24,8 @@ export class LoginPageComponent {
 
   readonly loginModel = this.loginFormValidationService.getLoginModel();
   readonly loginForm = this.loginFormValidationService.getLoginForm();
-  
-  isLoading       = signal<boolean>(false);
+
+  isLoading = signal<boolean>(false);
   showPassword = false;
 
   ngOnInit(): void {
@@ -44,26 +44,31 @@ export class LoginPageComponent {
     this.submitForm();
   }
 
+  prueba(): void {
+    console.log("prueba sonar")
+  }
+
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
 
-  private submitForm():void {
+  private submitForm(): void {
     submit(this.loginForm, {
       action: async () => {
         const credentials = this.loginModel();
         this.authService.login(credentials)
           .subscribe({
-            next: (user) => { 
+            next: (user) => {
               this.projectService.getProjectsFromApi()
               this.toastService.success('Bienvenid@ de vuelta ' + user.name + '!');
               this.isLoading.set(false);
               this.router.navigateByUrl("/home");
             },
-            error: (err) => { 
+            error: (err) => {
               this.isLoading.set(false);
               this.toastService.error('Introduce un correo electrónico y una contraseña válidos');
-            }}
+            }
+          }
           )
       },
     });
